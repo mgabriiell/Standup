@@ -13,7 +13,7 @@ Solicitante: rosameire.henriques@vmimedica.com.br
 <link rel="icon" href="assets/img/vmim-dourado.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/estilo.css?v=4">
+<link rel="stylesheet" href="assets/css/estilo.css?v=5">
 <style>
 main { max-width: 1440px; }
 .filtros { display: flex; align-items: end; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -107,14 +107,6 @@ table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(
         <div class="rolagem" id="tabPub"></div>
       </section>
 
-      <section class="cartao total">
-        <div class="cab"><h2>Jurídico Brisa · atividades</h2><span class="dt" id="dtJB"></span></div>
-        <div class="tiles" id="tJB"></div>
-        <div class="gjb">
-          <div><h3 style="margin-top:0">Comercial</h3><div id="tabJBcom"></div></div>
-          <div><h3 style="margin-top:0">Demais áreas · total do mês</h3><div class="rolagem" id="tabJB"></div></div>
-        </div>
-      </section>
 
       <section class="cartao">
         <div class="cab"><h2>Privado</h2><span class="dt" id="dtPri"></span></div>
@@ -140,17 +132,26 @@ table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(
         <div class="cab"><h2>Observações do dia</h2></div>
         <ul class="obs" id="obs"></ul>
       </section>
+
+      <section class="cartao total">
+        <div class="cab"><h2>Jurídico</h2><span class="dt" id="dtJB"></span></div>
+        <div class="tiles" id="tJB"></div>
+        <div class="gjb">
+          <div><h3 style="margin-top:0">Comercial</h3><div id="tabJBcom"></div></div>
+          <div><h3 style="margin-top:0">Demais áreas · total do mês</h3><div class="rolagem" id="tabJB"></div></div>
+        </div>
+      </section>
     </div>
   </div>
 </main>
 <footer class="rod">VMI Médica · Acompanhamento Comercial</footer>
 
 <script src="assets/vendor/chart.umd.min.js?v=2"></script>
-<script src="assets/vendor/supabase.js?v=4"></script>
-<script src="assets/js/config.js?v=4"></script>
-<script src="assets/js/lib.js?v=4"></script>
-<script src="assets/js/dados.js?v=4"></script>
-<script src="assets/js/acesso.js?v=4"></script>
+<script src="assets/vendor/supabase.js?v=5"></script>
+<script src="assets/js/config.js?v=5"></script>
+<script src="assets/js/lib.js?v=5"></script>
+<script src="assets/js/dados.js?v=5"></script>
+<script src="assets/js/acesso.js?v=5"></script>
 <script>
 (function () {
   'use strict';

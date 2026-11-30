@@ -13,7 +13,7 @@ Solicitante: rosameire.henriques@vmimedica.com.br
 <link rel="icon" href="assets/img/vmim-dourado.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/estilo.css?v=4">
+<link rel="stylesheet" href="assets/css/estilo.css?v=5">
 <style>
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
 @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
@@ -45,7 +45,7 @@ input.num { text-align: right; font-variant-numeric: tabular-nums; }
 .btn.perigo:hover { background: var(--erro-fundo); }
 .gjur { grid-column: 1 / -1; }
 .gjur h3:first-child { margin-top: 0; }
-.gcom { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.gcom { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 900px) { .gcom { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .gtot { padding: 8px 10px; border-radius: 6px; background: var(--fundo-suave); text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 .rolar-x { overflow-x: auto; }
@@ -103,11 +103,11 @@ table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(
 </main>
 <footer class="rod">VMI Médica · Acompanhamento Comercial</footer>
 
-<script src="assets/vendor/supabase.js?v=4"></script>
-<script src="assets/js/config.js?v=4"></script>
-<script src="assets/js/lib.js?v=4"></script>
-<script src="assets/js/dados.js?v=4"></script>
-<script src="assets/js/acesso.js?v=4"></script>
+<script src="assets/vendor/supabase.js?v=5"></script>
+<script src="assets/js/config.js?v=5"></script>
+<script src="assets/js/lib.js?v=5"></script>
+<script src="assets/js/dados.js?v=5"></script>
+<script src="assets/js/acesso.js?v=5"></script>
 <script>
 (function () {
   'use strict';
@@ -171,7 +171,7 @@ table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(
     let h = '<div class="gjur"><h3>' + g.comercial.titulo + '</h3><div class="gcom">' +
       g.comercial.itens.map(i => '<div class="campo"><label for="f_com_' + i.k + '">' + i.l + '</label>' + inpNum('com_' + i.k) + '</div>').join('') +
       '<div class="campo"><label>Total Comercial</label><div class="gtot" data-tot="com">0</div></div></div>';
-    h += '<h3>Pós-Venda, Assistência Técnica, Serv. Imagem e Fábrica</h3><div class="ajuda" style="margin:-4px 0 8px">Digite a quantidade no cruzamento da atividade com a área. Em branco conta como 0. "—" = atividade que não se aplica à área.</div>' +
+    h += '<h3>Pós-Venda, Assistência Técnica, Serv. Imagem e Fábrica</h3><div class="ajuda" style="margin:-4px 0 8px">Digite a quantidade no cruzamento da atividade com a área. Em branco conta como 0. "—" = atividade que não se aplica à área. Use "Outras atividades" para o que não se encaixa nas demais linhas e descreva em Outros / Observações.</div>' +
       '<div class="rolar-x"><table class="tab gtab"><thead><tr><th>Atividade</th>' + g.colunas.map(c => '<th class="n">' + c.l + '</th>').join('') + '<th class="n">Total</th></tr></thead><tbody>' +
       g.linhas.map(li => '<tr><td><b>' + li.l + '</b>' + (li.nota ? '<div class="ajuda">' + li.nota + '</div>' : '') + '</td>' +
         g.colunas.map(c => li.em.includes(c.p) ? '<td>' + inpNum(c.p + '_' + li.k) + '</td>' : '<td class="na" title="Não se aplica">—</td>').join('') +

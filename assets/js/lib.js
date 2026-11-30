@@ -13,7 +13,8 @@
     const grade = {
       comercial: { p: 'com', titulo: 'Comercial', itens: [
         { k: 'impugnacoes', l: 'Impugnações' }, { k: 'recursos', l: 'Recursos' },
-        { k: 'contrarrazoes', l: 'Contrarrazões' }, { k: 'direito_peticao', l: 'Direito de Petição' } ] },
+        { k: 'contrarrazoes', l: 'Contrarrazões' }, { k: 'direito_peticao', l: 'Direito de Petição' },
+        { k: 'outras', l: 'Outras atividades' } ] },
       colunas: [
         { p: 'pv', l: 'Pós-Venda' }, { p: 'at', l: 'Assistência Técnica' },
         { p: 'si', l: 'Serv. Imagem' }, { p: 'fab', l: 'Fábrica / demais setores' } ],
@@ -21,7 +22,8 @@
         { k: 'orientacoes', l: 'Orientações', em: ['pv', 'at', 'si', 'fab'] },
         { k: 'analises', l: 'Análises e reformulações', nota: 'Pós-Venda: contratos e documentos diversos · demais: relatórios técnicos e documentos diversos', em: ['pv', 'at', 'si', 'fab'] },
         { k: 'confeccao', l: 'Confecção de contratos e documentos', em: ['pv'] },
-        { k: 'notificacao', l: 'Resposta à notificação', em: ['pv', 'at', 'si'] } ],
+        { k: 'notificacao', l: 'Resposta à notificação', em: ['pv', 'at', 'si'] },
+        { k: 'outras', l: 'Outras atividades', em: ['pv', 'at', 'si', 'fab'] } ],
       obs: [ { k: 'obs_com', l: 'Comercial' }, { k: 'obs_pv', l: 'Pós-Venda' }, { k: 'obs_at', l: 'Assistência Técnica' },
              { k: 'obs_si', l: 'Serv. Imagem' }, { k: 'obs_fab', l: 'Fábrica / demais setores' } ]
     };
@@ -68,7 +70,7 @@
           { k: 'valor', l: 'Valor (R$)', t: 'moeda', req: true },
           { k: 'equipamentos', l: 'Equipamento', t: 'texto' } ] } ] },
     { id: 'especialista', nome: 'Especialista', campos: [
-      { k: 'pre_analises', l: 'Pré-análises (nº)', t: 'int', req: true },
+      { k: 'pre_analises', l: 'Análises (nº)', t: 'int', req: true },
       { k: 'propostas', l: 'Propostas (nº)', t: 'int', req: true },
       { k: 'fund_recurso', l: 'Fund. técnicas - Recurso (nº)', t: 'int', req: true },
       { k: 'fund_impugnacao', l: 'Fund. técnicas - Impugnações (nº)', t: 'int', req: true },
