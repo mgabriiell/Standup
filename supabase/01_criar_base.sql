@@ -13,7 +13,7 @@
 -- ---------------------------------------------------------------------
 
 -- Quem pode usar o sistema e quais setores cada pessoa preenche.
--- setores: lista com 'juridico','juridico_brisa','publico','captacao','privado','especialista','geral'
+-- setores: lista com 'juridico','juridico_brisa','publico','captacao','marketing','privado','especialista','geral'
 --          ou '{*}' para todos (administrador). Lista vazia = só visualiza o dashboard.
 create table if not exists public.usuarios (
   email      text primary key check (email = lower(email)),
@@ -27,7 +27,7 @@ create table if not exists public.usuarios (
 -- no mesmo formato usado pelos arquivos .json da versão anterior.
 create table if not exists public.registros (
   id             bigint generated always as identity primary key,
-  setor          text not null check (setor in ('juridico','juridico_brisa','publico','captacao','privado','especialista','geral')),
+  setor          text not null check (setor in ('juridico','juridico_brisa','publico','captacao','marketing','privado','especialista','geral')),
   data_ref       date not null,
   dados          jsonb not null default '{}'::jsonb,
   responsavel    text not null,
@@ -137,7 +137,7 @@ declare
   v_lista jsonb;
   v_n     integer;
 begin
-  if p_setor not in ('juridico','juridico_brisa','publico','captacao','privado','especialista','geral') then
+  if p_setor not in ('juridico','juridico_brisa','publico','captacao','marketing','privado','especialista','geral') then
     raise exception 'Setor inválido: %', p_setor;
   end if;
   if jsonb_typeof(p_conteudo) = 'object' then
@@ -277,6 +277,13 @@ select data_ref,
 from public.registros where setor = 'juridico_brisa';
 grant select on public.v_juridico_brisa to authenticated;
 revoke all on public.v_juridico_brisa from anon;
+
+create or replace view public.v_marketing with (security_invoker = true) as
+select data_ref, (dados->>'leads')::int as leads, dados->>'obs' as observacoes,
+       responsavel, registrado_por, registrado_em
+from public.registros where setor = 'marketing';
+grant select on public.v_marketing to authenticated;
+revoke all on public.v_marketing from anon;
 
 -- ---------------------------------------------------------------------
 -- 7. Atualização em tempo real do dashboard

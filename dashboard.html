@@ -13,7 +13,7 @@ Solicitante: rosameire.henriques@vmimedica.com.br
 <link rel="icon" href="assets/img/vmim-dourado.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/estilo.css?v=5">
+<link rel="stylesheet" href="assets/css/estilo.css?v=6">
 <style>
 main { max-width: 1440px; }
 .filtros { display: flex; align-items: end; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -21,7 +21,7 @@ main { max-width: 1440px; }
 .filtros input { font-family: var(--fonte); font-size: 14px; padding: 6px 8px; border: 1px solid #CFC5AE; border-radius: 6px; }
 .filtros .chk { font-size: 13px; color: var(--secundaria); display: flex; align-items: center; gap: 6px; }
 .filtros .info { font-size: 12px; color: var(--secundaria); margin-left: auto; }
-.status { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+.status { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
 @media (max-width: 1100px) { .status { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 700px) { .status { grid-template-columns: repeat(2, 1fr); } }
 table.gtab td.na { text-align: center; color: #B5AC98; background: #F4F1EA; }
@@ -123,12 +123,18 @@ table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(
       </section>
 
       <section class="cartao">
+        <div class="cab"><h2>Marketing</h2><span class="dt" id="dtMkt"></span></div>
+        <div class="tiles" id="tMkt"></div>
+        <div class="graf"><canvas id="gMkt" aria-label="Leads por dia"></canvas></div>
+      </section>
+
+      <section class="cartao">
         <div class="cab"><h2>Especialista</h2><span class="dt" id="dtEsp"></span></div>
         <div id="tabEsp"></div>
         <div class="graf" style="margin-top:12px"><canvas id="gEsp" aria-label="Atividades do especialista no mês"></canvas></div>
       </section>
 
-      <section class="cartao">
+      <section class="cartao total">
         <div class="cab"><h2>Observações do dia</h2></div>
         <ul class="obs" id="obs"></ul>
       </section>
@@ -147,11 +153,11 @@ table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(
 <footer class="rod">VMI Médica · Acompanhamento Comercial</footer>
 
 <script src="assets/vendor/chart.umd.min.js?v=2"></script>
-<script src="assets/vendor/supabase.js?v=5"></script>
-<script src="assets/js/config.js?v=5"></script>
-<script src="assets/js/lib.js?v=5"></script>
-<script src="assets/js/dados.js?v=5"></script>
-<script src="assets/js/acesso.js?v=5"></script>
+<script src="assets/vendor/supabase.js?v=6"></script>
+<script src="assets/js/config.js?v=6"></script>
+<script src="assets/js/lib.js?v=6"></script>
+<script src="assets/js/dados.js?v=6"></script>
+<script src="assets/js/acesso.js?v=6"></script>
 <script>
 (function () {
   'use strict';
@@ -328,6 +334,15 @@ table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(
       tile('Média por dia registrado', cm.length ? (soma(cm, 'captacao') / cm.length).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : '—');
     grafico('gCap', cm.length ? { type: 'bar', data: { labels: cm.map(r => rotulo(r.data_ref)), datasets: [
       Object.assign({ label: 'Captação', data: cm.map(r => r.captacao) }, barras(COR1)) ] },
+      options: { scales: { y: eixoInt, x: eixoX }, plugins: { legend: { display: false } } } } : null);
+
+    // Marketing
+    const md = doDia(S.marketing, ref), mm = doMes(S.marketing, ref);
+    dtSetor('dtMkt', md, ref);
+    $('tMkt').innerHTML = tile('Leads no dia', B.inteiro(md && md.leads)) + tile('Leads no mês', B.inteiro(soma(mm, 'leads')), '', 'destaque') +
+      tile('Média por dia registrado', mm.length ? (soma(mm, 'leads') / mm.length).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : '—');
+    grafico('gMkt', mm.length ? { type: 'bar', data: { labels: mm.map(r => rotulo(r.data_ref)), datasets: [
+      Object.assign({ label: 'Leads', data: mm.map(r => r.leads) }, barras(COR1)) ] },
       options: { scales: { y: eixoInt, x: eixoX }, plugins: { legend: { display: false } } } } : null);
 
     // Especialista

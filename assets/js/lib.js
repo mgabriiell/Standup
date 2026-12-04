@@ -57,6 +57,9 @@
     { id: 'captacao', nome: 'Captação', campos: [
       { k: 'captacao', l: 'Captação (nº)', t: 'int', req: true },
       { k: 'obs', l: 'Observação', t: 'texto' } ] },
+    { id: 'marketing', nome: 'Marketing', campos: [
+      { k: 'leads', l: 'Leads (nº)', t: 'int', req: true },
+      OBS ] },
     { id: 'privado', nome: 'Privado', campos: [
       { k: 'propostas', l: 'Propostas geradas (nº)', t: 'int', req: true },
       OBS ],

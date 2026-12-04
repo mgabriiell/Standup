@@ -17,7 +17,8 @@ Formulário diário (D-1) e dashboard para a reunião de stand up do Comercial.
     ├── 02_importar_json.sql   importa os .json da versão anterior (pasta "dados" do Teams)
     ├── 03_usuarios.sql        libera e-mails e setores
     ├── 04_juridico_brisa.sql  atualização: inclui o setor Jurídico Brisa (rodar uma vez em bases já criadas)
-    └── 05_ajuste_visoes.sql   opcional: visões com "Outras atividades" e coluna "analises" do Especialista
+    ├── 05_ajuste_visoes.sql   opcional: visões com "Outras atividades" e coluna "analises" do Especialista
+    └── 06_marketing.sql       atualização: inclui o setor Marketing (leads) e o acesso da Renata
 ```
 
 ---
@@ -61,7 +62,7 @@ Os arquivos estão na pasta `dados` do Teams: `juridico.json`, `publico.json`, `
 1. No SQL Editor, abra `supabase/03_usuarios.sql`.
 2. Troque os e-mails de exemplo pelos reais, em minúsculas. Em `setores`, use:
    - `'{*}'` para administrador, com acesso a todos os setores;
-   - `'{juridico}'`, `'{privado,publico}'` etc. para setores específicos. Setores: `juridico`, `juridico_brisa`, `publico`, `captacao`, `privado`, `especialista`, `geral`;
+   - `'{juridico}'`, `'{privado,publico}'` etc. para setores específicos. Setores: `juridico`, `juridico_brisa`, `publico`, `captacao`, `marketing`, `privado`, `especialista`, `geral`;
    - `'{}'` para quem só vê o dashboard.
 3. Clique em **Run**.
 
