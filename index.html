@@ -13,7 +13,7 @@ Solicitante: rosameire.henriques@vmimedica.com.br
 <link rel="icon" href="assets/img/vmim-dourado.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/estilo.css?v=7">
+<link rel="stylesheet" href="assets/css/estilo.css?v=8">
 <style>
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
 @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
@@ -69,6 +69,8 @@ table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(
 .stbtn { flex: 1; font-family: var(--fonte); font-size: 14px; font-weight: 600; padding: 8px 6px; border-radius: 6px; border: 1px solid #CFC5AE; background: #fff; cursor: pointer; color: var(--texto); }
 .stbtn.sel.st-frio { background: #1F5A96; border-color: #1F5A96; color: #fff; }
 .stbtn.sel.st-morno { background: #A15C00; border-color: #A15C00; color: #fff; }
+.stbtn.sel.md-venda { background: #8A6A1F; border-color: #8A6A1F; color: #fff; }
+.stbtn.sel.md-locacao { background: #6B4FA0; border-color: #6B4FA0; color: #fff; }
 .stbtn.sel.st-quente { background: #B3261E; border-color: #B3261E; color: #fff; }
 .op-filtros { display: flex; flex-wrap: wrap; gap: 6px; }
 .op-filtros button { font-family: var(--fonte); font-size: 13px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--linha); background: #fff; cursor: pointer; }
@@ -120,6 +122,7 @@ table.optab td.acao { max-width: 260px; white-space: pre-wrap; }
         <div class="op-form" id="opForm">
           <div class="cab-op"><h3 id="opTitulo">Nova oportunidade</h3><span class="ajuda" id="opEditando"></span></div>
           <div class="op-grid">
+            <div class="campo"><label>Modalidade <span class="req">*</span></label><div class="op-status" id="opModal" role="radiogroup"></div></div>
             <div class="campo largo2"><label for="opCliente">Nome do cliente <span class="req">*</span></label><input id="opCliente" type="text" maxlength="300"></div>
             <div class="campo"><label for="opEquip">Equipamento negociado <span class="req">*</span></label><select id="opEquip"></select>
               <input id="opEquipOutro" type="text" maxlength="200" class="oculto" placeholder="Digite o equipamento" style="margin-top:6px"></div>
@@ -127,7 +130,7 @@ table.optab td.acao { max-width: 260px; white-space: pre-wrap; }
             <div class="campo largo2"><label>Status da oportunidade <span class="req">*</span></label><div class="op-status" id="opStatus" role="radiogroup"></div></div>
             <div class="campo"><label for="opContato">Data do último contato <span class="req">*</span></label><input id="opContato" type="date"></div>
             <div class="campo"><label for="opResp">Responsável</label><input id="opResp" type="text" maxlength="120"></div>
-            <div class="campo largo"><label for="opAcao">Próxima ação</label><textarea id="opAcao" maxlength="2000" rows="2" placeholder="Ex.: enviar proposta revisada até sexta; agendar demonstração"></textarea></div>
+            <div class="campo" style="grid-column: span 3"><label for="opAcao">Próxima ação</label><textarea id="opAcao" maxlength="2000" rows="2" placeholder="Ex.: enviar proposta revisada até sexta; agendar demonstração"></textarea></div>
           </div>
           <div class="acoes">
             <button class="btn" id="opSalvar" type="button">Salvar oportunidade</button>
@@ -138,6 +141,7 @@ table.optab td.acao { max-width: 260px; white-space: pre-wrap; }
         <div class="op-lista">
           <div class="cab-op"><h3 id="opTituloLista">Oportunidades abertas</h3>
             <div class="op-filtros" id="opFiltros"></div></div>
+          <div class="op-filtros" id="opFiltrosMod" style="margin:-2px 0 10px"></div>
           <div class="rolar-x" id="opTabela"></div>
         </div>
       </div>
@@ -152,11 +156,11 @@ table.optab td.acao { max-width: 260px; white-space: pre-wrap; }
 </main>
 <footer class="rod">VMI Médica · Acompanhamento Comercial</footer>
 
-<script src="assets/vendor/supabase.js?v=7"></script>
-<script src="assets/js/config.js?v=7"></script>
-<script src="assets/js/lib.js?v=7"></script>
-<script src="assets/js/dados.js?v=7"></script>
-<script src="assets/js/acesso.js?v=7"></script>
+<script src="assets/vendor/supabase.js?v=8"></script>
+<script src="assets/js/config.js?v=8"></script>
+<script src="assets/js/lib.js?v=8"></script>
+<script src="assets/js/dados.js?v=8"></script>
+<script src="assets/js/acesso.js?v=8"></script>
 <script>
 (function () {
   'use strict';
@@ -442,7 +446,7 @@ table.optab td.acao { max-width: 260px; white-space: pre-wrap; }
 
   // ---------- Oportunidades ----------
   const Oport = (function () {
-    let editando = null, filtro = 'abertas', statusSel = null, equipamentos = [];
+    let editando = null, filtro = 'abertas', filtroMod = 'todas', statusSel = null, modSel = null, equipamentos = [];
     const OUTRO = '__outro__';
     function lista() { return (dados && dados.oportunidades) || []; }
     function pill(st) { const x = B.STATUS_OPORT.find(z => z.k === st); return '<span class="pill st-' + st + '">' + (x ? x.l : st) + '</span>'; }
@@ -453,6 +457,12 @@ table.optab td.acao { max-width: 260px; white-space: pre-wrap; }
         '<button type="button" role="radio" aria-checked="' + (statusSel === x.k) + '" class="stbtn st-' + x.k + (statusSel === x.k ? ' sel' : '') + '" data-st="' + x.k + '">' + x.l + '</button>').join('');
       $('opStatus').querySelectorAll('button').forEach(b => b.onclick = () => { statusSel = b.dataset.st; renderStatus(); });
     }
+    function renderModal() {
+      $('opModal').innerHTML = B.MODALIDADES.map(x =>
+        '<button type="button" role="radio" aria-checked="' + (modSel === x.k) + '" class="stbtn md-' + x.k + (modSel === x.k ? ' sel' : '') + '" data-md="' + x.k + '">' + x.l + '</button>').join('');
+      $('opModal').querySelectorAll('button').forEach(b => b.onclick = () => { modSel = b.dataset.md; renderModal(); });
+    }
+    function pillMod(m) { return '<span class="pill md-' + (m || 'sem') + '">' + B.nomeModalidade(m) + '</span>'; }
     function renderEquip(valor) {
       const opts = equipamentos.slice();
       if (valor && !opts.includes(valor)) opts.push(valor);
@@ -463,23 +473,23 @@ table.optab td.acao { max-width: 260px; white-space: pre-wrap; }
     $('opEquip').onchange = () => { const o = $('opEquip').value === OUTRO; $('opEquipOutro').classList.toggle('oculto', !o); if (o) $('opEquipOutro').focus(); };
     $('opValor').addEventListener('blur', () => { const n = B.parseNum($('opValor').value); if (n != null) $('opValor').value = fmtCampo(n); });
     function limpar() {
-      editando = null; statusSel = null;
+      editando = null; statusSel = null; modSel = null;
       $('opTitulo').textContent = 'Nova oportunidade'; $('opEditando').textContent = '';
       ['opCliente', 'opValor', 'opAcao'].forEach(id => $(id).value = '');
       $('opContato').value = B.iso(B.hojeUTC());
       $('opResp').value = localStorage.getItem('vmim-resp-oportunidades') || (perfil && perfil.nome) || '';
       $('opExcluir').classList.add('oculto');
       document.querySelectorAll('#oport .invalido').forEach(e => e.classList.remove('invalido'));
-      renderEquip(''); renderStatus();
+      renderEquip(''); renderStatus(); renderModal();
     }
     function editar(id) {
       const o = lista().find(x => x.id === id); if (!o) return;
-      editando = o; statusSel = o.status;
+      editando = o; statusSel = o.status; modSel = o.modalidade || null;
       $('opTitulo').textContent = 'Editar oportunidade';
       $('opEditando').textContent = 'Atualizada por ' + (o.atualizado_por || '—') + ' em ' + new Date(o.atualizado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
       $('opCliente').value = o.cliente; renderEquip(o.equipamento); $('opValor').value = fmtCampo(o.valor);
       $('opContato').value = o.data_ultimo_contato; $('opResp').value = o.responsavel || ''; $('opAcao').value = o.proxima_acao || '';
-      $('opExcluir').classList.remove('oculto'); renderStatus(); esconderMsg();
+      $('opExcluir').classList.remove('oculto'); renderStatus(); renderModal(); esconderMsg();
       $('opForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('opCliente').focus();
     }
     async function recarregar() { dados.oportunidades = await D.lerOportunidades(); renderLista(); renderResumo(); }
@@ -488,6 +498,7 @@ table.optab td.acao { max-width: 260px; white-space: pre-wrap; }
       const erros = [], marca = (el, m) => { if (el) el.classList.add('invalido'); erros.push(m); };
       const cliente = $('opCliente').value.trim(), equip = $('opEquip').value === OUTRO ? $('opEquipOutro').value.trim() : $('opEquip').value;
       const valor = B.parseNum($('opValor').value), contato = $('opContato').value;
+      if (!modSel) marca(null, 'Escolha a modalidade: Venda ou Locação.');
       if (!cliente) marca($('opCliente'), 'Informe o nome do cliente.');
       if (!equip) marca($('opEquip').value === OUTRO ? $('opEquipOutro') : $('opEquip'), 'Informe o equipamento negociado.');
       if (valor == null || valor < 0) marca($('opValor'), 'Informe o valor da oportunidade.');
@@ -497,7 +508,7 @@ table.optab td.acao { max-width: 260px; white-space: pre-wrap; }
       if (erros.length) return msgOp('erro', '<b>Corrija antes de salvar:</b><br>' + erros.map(esc).join('<br>'));
       const b = $('opSalvar'); b.disabled = true; b.textContent = 'Salvando...';
       try {
-        await D.salvarOportunidade({ id: editando && editando.id, cliente, equipamento: equip, valor, status: statusSel,
+        await D.salvarOportunidade({ id: editando && editando.id, modalidade: modSel, cliente, equipamento: equip, valor, status: statusSel,
           data_ultimo_contato: contato, proxima_acao: $('opAcao').value.trim(), responsavel: $('opResp').value.trim() });
         localStorage.setItem('vmim-resp-oportunidades', $('opResp').value.trim());
         const novo = !editando; limpar(); await recarregar();
@@ -524,20 +535,28 @@ table.optab td.acao { max-width: 260px; white-space: pre-wrap; }
         [{ k: 'encerradas', l: 'Encerradas', n: lista().length - ab.length }]);
       $('opFiltros').innerHTML = fs.map(f => '<button type="button" class="' + (filtro === f.k ? 'ativo' : '') + '" data-f="' + f.k + '">' + f.l + ' <span>' + f.n + '</span></button>').join('');
       $('opFiltros').querySelectorAll('button').forEach(b => b.onclick = () => { filtro = b.dataset.f; renderLista(); });
+      const base = lista().filter(o => filtro === 'encerradas' ? o.situacao !== 'aberta' : o.situacao === 'aberta');
+      const ms = [{ k: 'todas', l: 'Todas as modalidades', n: base.length }].concat(B.MODALIDADES.map(m => ({ k: m.k, l: m.l, n: base.filter(o => o.modalidade === m.k).length })));
+      const sem = base.filter(o => !o.modalidade).length;
+      if (sem) ms.push({ k: 'sem', l: 'Sem modalidade', n: sem });
+      $('opFiltrosMod').innerHTML = ms.map(f => '<button type="button" class="' + (filtroMod === f.k ? 'ativo' : '') + '" data-m="' + f.k + '">' + f.l + ' <span>' + f.n + '</span></button>').join('');
+      $('opFiltrosMod').querySelectorAll('button').forEach(b => b.onclick = () => { filtroMod = b.dataset.m; renderLista(); });
     }
+    function filtrarMod(l) { return filtroMod === 'todas' ? l : filtroMod === 'sem' ? l.filter(o => !o.modalidade) : l.filter(o => o.modalidade === filtroMod); }
     function renderLista() {
       renderFiltros();
       let l = lista();
       if (filtro === 'encerradas') l = l.filter(o => o.situacao !== 'aberta').sort((a, b) => (b.encerrada || 0) - (a.encerrada || 0));
       else { l = l.filter(o => o.situacao === 'aberta'); if (filtro !== 'abertas') l = l.filter(o => o.status === filtro); l = B.ordenarOport(l); }
+      l = filtrarMod(l);
       const tot = l.reduce((a, o) => a + (o.valor || 0), 0);
       $('opTituloLista').textContent = (filtro === 'encerradas' ? 'Oportunidades encerradas' : 'Oportunidades abertas') + ' · ' + B.inteiro(l.length) + ' · ' + B.moeda(tot);
       if (!l.length) { $('opTabela').innerHTML = '<div class="vazio" style="padding:16px 0;color:var(--secundaria)">Nenhuma oportunidade neste filtro.</div>'; return; }
       const enc = filtro === 'encerradas';
-      $('opTabela').innerHTML = '<table class="tab optab"><thead><tr><th>Cliente</th><th>Equipamento</th><th class="n">Valor</th><th>Status</th><th>Último contato</th><th>Próxima ação</th><th>' + (enc ? 'Resultado' : '') + '</th><th></th></tr></thead><tbody>' +
+      $('opTabela').innerHTML = '<table class="tab optab"><thead><tr><th>Modalidade</th><th>Cliente</th><th>Equipamento</th><th class="n">Valor</th><th>Status</th><th>Último contato</th><th>Próxima ação</th><th>' + (enc ? 'Resultado' : '') + '</th><th></th></tr></thead><tbody>' +
         l.map(o => {
           const dias = B.diasDesde(o.ultimo), alerta = !enc && dias != null && dias > B.DIAS_ALERTA_CONTATO;
-          return '<tr><td><b>' + esc(o.cliente) + '</b>' + (o.responsavel ? '<div class="ajuda">' + esc(o.responsavel) + '</div>' : '') + '</td><td>' + esc(o.equipamento) + '</td><td class="n">' + B.moeda(o.valor) + '</td><td>' + pill(o.status) + '</td>' +
+          return '<tr><td>' + pillMod(o.modalidade) + '</td><td><b>' + esc(o.cliente) + '</b>' + (o.responsavel ? '<div class="ajuda">' + esc(o.responsavel) + '</div>' : '') + '</td><td>' + esc(o.equipamento) + '</td><td class="n">' + B.moeda(o.valor) + '</td><td>' + pill(o.status) + '</td>' +
             '<td class="' + (alerta ? 'alerta-txt' : '') + '">' + (o.ultimo ? B.br(o.ultimo) : '—') + '<div class="ajuda">' + (dias == null ? '' : dias === 0 ? 'hoje' : 'há ' + dias + (dias === 1 ? ' dia' : ' dias')) + '</div></td>' +
             '<td class="acao">' + esc(o.proxima_acao || '') + '</td><td>' + (enc ? pillSit(o.situacao) + (o.encerrada ? '<div class="ajuda">' + B.br(o.encerrada) + '</div>' : '') : '') + '</td>' +
             '<td class="op-bts">' + (enc
@@ -555,6 +574,9 @@ table.optab td.acao { max-width: 260px; white-space: pre-wrap; }
       const atras = ab.filter(o => (B.diasDesde(o.ultimo) || 0) > B.DIAS_ALERTA_CONTATO);
       $('ultimos').innerHTML = '<table class="tab"><thead><tr><th>Status</th><th class="n">Qtd.</th><th class="n">Valor</th></tr></thead><tbody>' +
         B.STATUS_OPORT.map(x => linha(pill(x.k), ab.filter(o => o.status === x.k))).join('') + '</tbody><tfoot><tr><td><b>Total aberto</b></td><td class="n"><b>' + B.inteiro(ab.length) + '</b></td><td class="n"><b>' + B.moeda(ab.reduce((a, o) => a + (o.valor || 0), 0)) + '</b></td></tr></tfoot></table>' +
+        '<table class="tab" style="margin-top:12px"><thead><tr><th>Modalidade</th><th class="n">Qtd.</th><th class="n">Valor</th></tr></thead><tbody>' +
+        B.MODALIDADES.map(m => linha(pillMod(m.k), ab.filter(o => o.modalidade === m.k))).join('') +
+        (ab.some(o => !o.modalidade) ? linha(pillMod(null), ab.filter(o => !o.modalidade)) : '') + '</tbody></table>' +
         '<div style="margin-top:12px;font-size:13px" class="' + (atras.length ? 'alerta-txt' : '') + '">' + B.inteiro(atras.length) + ' oportunidade(s) sem contato há mais de ' + B.DIAS_ALERTA_CONTATO + ' dias.</div>';
     }
     return {

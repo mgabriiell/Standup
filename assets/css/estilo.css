@@ -61,3 +61,6 @@ dialog.dlg input { font-family: var(--fonte); font-size: 15px; padding: 8px 10px
 .pill.st-morno { color: #8A5A00; background: #FFF3E0; }
 .pill.st-frio { color: #1F5A96; background: #E8F0FA; }
 .alerta-txt { color: #A15C00; font-weight: 600; }
+.pill.md-venda { color: #6B4F12; background: #F3EAD3; }
+.pill.md-locacao { color: #5B3E96; background: #EFE9F8; }
+.pill.md-sem { color: #555555; background: #EEEEEE; }

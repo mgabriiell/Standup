@@ -19,7 +19,14 @@ Formulário diário (D-1) e dashboard para a reunião de stand up do Comercial.
     ├── 04_juridico_brisa.sql  atualização: inclui o setor Jurídico Brisa (rodar uma vez em bases já criadas)
     ├── 05_ajuste_visoes.sql   opcional: visões com "Outras atividades" e coluna "analises" do Especialista
     ├── 06_marketing.sql       atualização: inclui o setor Marketing (leads) e o acesso da Renata
-    └── 07_oportunidades.sql   atualização: carteira de Oportunidades, lista de equipamentos e acesso do Felipe
+    ├── 07_oportunidades.sql   atualização: carteira de Oportunidades, lista de equipamentos e acesso do Felipe
+    ├── 08_alerta_preenchimento.sql  configuração e montagem dos e-mails de alerta
+    ├── 09_alerta_sem_premium.sql    agenda o disparo das 8h10 no próprio Supabase (sem licença Premium)
+    └── 10_oportunidades_modalidade.sql  modalidade das oportunidades (Venda / Locação)
+
+automacao/
+├── PASSO_A_PASSO_POWER_AUTOMATE.md   como montar o alerta diário por e-mail (8h10, dias úteis, sem Premium)
+└── esquema_parse_json.json           esquema para a etapa "Analisar JSON" do fluxo
 ```
 
 ---
@@ -108,7 +115,7 @@ Depois de conferir os dados importados, a pasta `dados` do Teams não é mais us
 | Senha esquecida | Authentication > Users > clicar na pessoa > definir nova senha provisória |
 | Feriados (municipais, emendas) | Table Editor > feriados > Insert row |
 | Jurídico Brisa | Grade: Comercial (impugnações, recursos, contrarrazões, direito de petição, outras atividades) + atividades x áreas (Pós-Venda, Assistência Técnica, Serv. Imagem, Fábrica), incluindo "Outras atividades". Em branco = 0. No dashboard aparece no fim, com o título "Jurídico". Visão `v_juridico_brisa` |
-| Oportunidades | Aba própria: cadastro único por oportunidade (cliente, equipamento, valor, status frio/morno/quente, último contato, próxima ação). Encerrar como Ganha ou Perdida. Alerta para contato há mais de 15 dias |
+| Oportunidades | Aba própria: cadastro único por oportunidade (modalidade Venda/Locação, cliente, equipamento, valor, status frio/morno/quente, último contato, próxima ação). Encerrar como Ganha ou Perdida. Alerta para contato há mais de 15 dias |
 | Lista de equipamentos | Table Editor > equipamentos > Insert row (ativo = false esconde da lista) |
 | Consultar ou exportar dados | Table Editor, visões `v_juridico`, `v_privado`, `v_geral`, `v_especialista`, `v_captacao` e `v_itens` (vendas e aluguéis, uma linha por item) |
 

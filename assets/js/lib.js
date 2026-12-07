@@ -205,6 +205,8 @@
 
   // ---------- Oportunidades ----------
   const STATUS_OPORT = [ { k: 'quente', l: 'Quente' }, { k: 'morno', l: 'Morno' }, { k: 'frio', l: 'Frio' } ];
+  const MODALIDADES = [ { k: 'venda', l: 'Venda' }, { k: 'locacao', l: 'Locação' } ];
+  function nomeModalidade(k) { const m = MODALIDADES.find(x => x.k === k); return m ? m.l : 'Sem modalidade'; }
   const DIAS_ALERTA_CONTATO = 15;
   function diasDesde(dt) { return dt ? Math.round((hojeUTC() - dt) / DIA) : null; }
   function ordenarOport(l) {
@@ -216,6 +218,6 @@
     d, hojeUTC, iso, deIso, br, brHora, ehUtil, diaUtilAnterior, contarUteis, indicadoresGeral, DIA,
     parseNum, moeda, inteiro, pct, arquivoVazio, validarArquivo, registros, gravarRegistro, excluirRegistro,
     feriadosDe, registroDoDia, totalVendas, totalLista, qtdVendasPrivado, totalAtividades,
-    STATUS_OPORT, DIAS_ALERTA_CONTATO, diasDesde, ordenarOport };
+    STATUS_OPORT, MODALIDADES, nomeModalidade, DIAS_ALERTA_CONTATO, diasDesde, ordenarOport };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Base = api;
 })(typeof window !== 'undefined' ? window : globalThis);

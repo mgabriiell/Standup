@@ -125,7 +125,7 @@
     },
     async salvarOportunidade(o) {
       const campos = { cliente: o.cliente, equipamento: o.equipamento, valor: o.valor, status: o.status,
-        data_ultimo_contato: o.data_ultimo_contato, proxima_acao: o.proxima_acao, responsavel: o.responsavel };
+        data_ultimo_contato: o.data_ultimo_contato, proxima_acao: o.proxima_acao, responsavel: o.responsavel, modalidade: o.modalidade };
       if (o.situacao) campos.situacao = o.situacao;
       const q = o.id ? cliente().from('oportunidades').update(campos).eq('id', o.id) : cliente().from('oportunidades').insert(campos);
       const { data, error } = await q.select('id');
