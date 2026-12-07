@@ -13,7 +13,7 @@ Solicitante: rosameire.henriques@vmimedica.com.br
 <link rel="icon" href="assets/img/vmim-dourado.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/estilo.css?v=6">
+<link rel="stylesheet" href="assets/css/estilo.css?v=7">
 <style>
 main { max-width: 1440px; }
 .filtros { display: flex; align-items: end; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -24,6 +24,12 @@ main { max-width: 1440px; }
 .status { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
 @media (max-width: 1100px) { .status { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 700px) { .status { grid-template-columns: repeat(2, 1fr); } }
+.op-filtros { display: flex; flex-wrap: wrap; gap: 6px; }
+.op-filtros button { font-family: var(--fonte); font-size: 13px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--linha); background: #fff; cursor: pointer; }
+.op-filtros button span { color: var(--secundaria); margin-left: 2px; }
+.op-filtros button.ativo { background: var(--primaria); border-color: var(--primaria); color: #fff; font-weight: 700; }
+.op-filtros button.ativo span { color: #fff; }
+#tabOp td.acao { max-width: 320px; white-space: pre-wrap; }
 table.gtab td.na { text-align: center; color: #B5AC98; background: #F4F1EA; }
 table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(--filete); }
 .gjb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 18px; align-items: start; }
@@ -95,6 +101,13 @@ table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(
         <div class="graf"><canvas id="gGeral" aria-label="Evolução do total de pedidos no ano"></canvas></div>
       </section>
 
+      <section class="cartao total">
+        <div class="cab"><h2>Oportunidades · carteira aberta</h2><span class="dt" id="dtOp"></span></div>
+        <div class="tiles" id="tOp"></div>
+        <div class="op-filtros" id="opFiltrosD" style="margin-bottom:8px"></div>
+        <div class="rolagem" id="tabOp" style="max-height:340px"></div>
+      </section>
+
       <section class="cartao">
         <div class="cab"><h2>Jurídico · recebimentos</h2><span class="dt" id="dtJur"></span></div>
         <div class="tiles" id="tJur"></div>
@@ -153,11 +166,11 @@ table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(
 <footer class="rod">VMI Médica · Acompanhamento Comercial</footer>
 
 <script src="assets/vendor/chart.umd.min.js?v=2"></script>
-<script src="assets/vendor/supabase.js?v=6"></script>
-<script src="assets/js/config.js?v=6"></script>
-<script src="assets/js/lib.js?v=6"></script>
-<script src="assets/js/dados.js?v=6"></script>
-<script src="assets/js/acesso.js?v=6"></script>
+<script src="assets/vendor/supabase.js?v=7"></script>
+<script src="assets/js/config.js?v=7"></script>
+<script src="assets/js/lib.js?v=7"></script>
+<script src="assets/js/dados.js?v=7"></script>
+<script src="assets/js/acesso.js?v=7"></script>
 <script>
 (function () {
   'use strict';
@@ -250,6 +263,9 @@ table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(
       $('tGeral').innerHTML = tile('Total de pedidos no ano', '—', 'Sem registro do Geral até esta data') + propTiles;
       grafico('gGeral', null);
     }
+
+    // Oportunidades (carteira atual; "ganhas/perdidas no mês" seguem o mês da data de referência)
+    renderOport(ref);
 
     // Jurídico
     const jd = doDia(S.juridico, ref), jm = doMes(S.juridico, ref), ju = ultimoAte(jm, ref);
@@ -365,6 +381,35 @@ table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(
     $('obs').innerHTML = obs.length ? obs.join('') : '<li class="vazio" style="border:0">Nenhuma observação registrada para ' + B.br(ref) + '.</li>';
   }
 
+  let filtroOp = 'abertas';
+  function pillOp(st) { const x = B.STATUS_OPORT.find(z => z.k === st); return '<span class="pill st-' + st + '">' + (x ? x.l : st) + '</span>'; }
+  function renderOport(ref) {
+    const todas = dados.oportunidades || [], ab = todas.filter(o => o.situacao === 'aberta');
+    const somaV = l => l.reduce((a, o) => a + (o.valor || 0), 0);
+    const noMes = (o, si) => o.situacao === si && o.encerrada && o.encerrada.getUTCMonth() === ref.getUTCMonth() && o.encerrada.getUTCFullYear() === ref.getUTCFullYear();
+    const ganhas = todas.filter(o => noMes(o, 'ganha')), perdidas = todas.filter(o => noMes(o, 'perdida'));
+    const atras = ab.filter(o => (B.diasDesde(o.ultimo) || 0) > B.DIAS_ALERTA_CONTATO);
+    const q = l => B.inteiro(l.length) + (l.length === 1 ? ' oportunidade' : ' oportunidades');
+    $('dtOp').textContent = 'posição atual';
+    $('tOp').innerHTML =
+      tile('Carteira aberta', B.moeda(somaV(ab)), q(ab), 'destaque') +
+      B.STATUS_OPORT.map(x => { const l = ab.filter(o => o.status === x.k); return tile(pillOp(x.k), B.moeda(somaV(l)), q(l)); }).join('') +
+      tile('Sem contato há +' + B.DIAS_ALERTA_CONTATO + ' dias', B.inteiro(atras.length), 'abertas', '', atras.length ? 'neg' : '') +
+      tile('Ganhas no mês', B.moeda(somaV(ganhas)), q(ganhas)) +
+      tile('Perdidas no mês', B.moeda(somaV(perdidas)), q(perdidas));
+    const fs = [{ k: 'abertas', l: 'Abertas', n: ab.length }].concat(B.STATUS_OPORT.map(x => ({ k: x.k, l: x.l, n: ab.filter(o => o.status === x.k).length })), [{ k: 'atrasadas', l: 'Sem contato há +' + B.DIAS_ALERTA_CONTATO + ' dias', n: atras.length }]);
+    $('opFiltrosD').innerHTML = fs.map(f => '<button type="button" class="' + (filtroOp === f.k ? 'ativo' : '') + '" data-f="' + f.k + '">' + f.l + ' <span>' + f.n + '</span></button>').join('');
+    $('opFiltrosD').querySelectorAll('button').forEach(b => b.onclick = () => { filtroOp = b.dataset.f; renderOport(ref); });
+    let l = filtroOp === 'abertas' ? ab : filtroOp === 'atrasadas' ? atras : ab.filter(o => o.status === filtroOp);
+    l = B.ordenarOport(l);
+    $('tabOp').innerHTML = l.length ? '<table class="tab"><thead><tr><th>Cliente</th><th>Equipamento</th><th class="n">Valor</th><th>Status</th><th>Último contato</th><th>Próxima ação</th><th>Responsável</th></tr></thead><tbody>' +
+      l.map(o => { const d = B.diasDesde(o.ultimo), al = d != null && d > B.DIAS_ALERTA_CONTATO;
+        return '<tr><td><b>' + esc(o.cliente) + '</b></td><td>' + esc(o.equipamento) + '</td><td class="n">' + B.moeda(o.valor) + '</td><td>' + pillOp(o.status) + '</td>' +
+          '<td' + (al ? ' class="alerta-txt"' : '') + '>' + (o.ultimo ? B.br(o.ultimo) : '—') + (d != null ? ' · ' + (d === 0 ? 'hoje' : 'há ' + d + (d === 1 ? ' dia' : ' dias')) : '') + '</td>' +
+          '<td class="acao">' + esc(o.proxima_acao || '') + '</td><td>' + esc(o.responsavel || '') + '</td></tr>'; }).join('') + '</tbody></table>'
+      : '<div class="vazio">Nenhuma oportunidade neste filtro.</div>';
+  }
+
   // ---------- exportar para Excel ----------
   function carregarScript(src) {
     return new Promise((ok, erro) => { if (window.ExcelJS) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => erro(new Error('Não foi possível carregar o gerador de Excel.')); document.head.appendChild(s); });
@@ -409,6 +454,7 @@ table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(
         ['Meta diária', ind ? ind.metaDiaria : null, FMT.moeda],
         ['Propostas no mês · Privado', soma(doMes(dados.setores.privado, ref), 'propostas'), '0'],
         ['Propostas no mês · Público', soma(doMes(dados.setores.geral, ref), 'propostas_publico'), '0'],
+        ['Oportunidades abertas (R$)', (dados.oportunidades || []).filter(o => o.situacao === 'aberta').reduce((a, o) => a + (o.valor || 0), 0), FMT.moeda],
         ['Propostas no mês · Total', soma(doMes(dados.setores.privado, ref), 'propostas') + soma(doMes(dados.setores.geral, ref), 'propostas_publico'), '0'] ];
       linhasR.forEach(([r, v, f], i) => { const row = rs.getRow(6 + i); row.getCell(2).value = r; const c = row.getCell(3); c.value = v; c.numFmt = f; c.font = { bold: true, color: { argb: ACENTO } }; row.getCell(2).border = row.getCell(3).border = { bottom: { style: 'thin', color: { argb: 'FFE3D7BC' } } }; });
       // Setores
@@ -428,6 +474,14 @@ table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(
           aba(s.nome + ' - ' + L.aba, [{ k: 'data_x', l: 'Data de referência', t: 'data' }, { k: 'item', l: 'Item', t: 'int' }].concat(L.campos, fim), itens);
         });
       });
+      aba('Oportunidades', [{ k: 'cliente', l: 'Cliente', t: 'texto' }, { k: 'equipamento', l: 'Equipamento', t: 'texto' }, { k: 'valor', l: 'Valor (R$)', t: 'moeda' },
+        { k: 'status_l', l: 'Status', t: 'texto' }, { k: 'ultimo_x', l: 'Último contato', t: 'data' }, { k: 'proxima_acao', l: 'Próxima ação', t: 'texto' },
+        { k: 'situacao_l', l: 'Situação', t: 'texto' }, { k: 'encerrada_x', l: 'Encerrada em', t: 'data' }, { k: 'responsavel', l: 'Responsável', t: 'texto' },
+        { k: 'atualizado_br', l: 'Atualizado em', t: 'texto' }, { k: 'atualizado_por', l: 'Atualizado por', t: 'texto' }],
+        B.ordenarOport(dados.oportunidades || []).sort((a, b) => (a.situacao === 'aberta' ? 0 : 1) - (b.situacao === 'aberta' ? 0 : 1)).map(o => Object.assign({}, o, {
+          status_l: (B.STATUS_OPORT.find(z => z.k === o.status) || {}).l || o.status, ultimo_x: dataX(o.ultimo), encerrada_x: dataX(o.encerrada),
+          situacao_l: { aberta: 'Aberta', ganha: 'Ganha', perdida: 'Perdida' }[o.situacao] || o.situacao,
+          atualizado_br: o.atualizado_em ? new Date(o.atualizado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '' })));
       aba('Feriados', [{ k: 'data_x', l: 'Feriado', t: 'data' }, { k: 'descricao', l: 'Descrição', t: 'texto' }],
         (dados.config.feriados || []).map(f => ({ data_x: B.deIso(typeof f === 'string' ? f : f.data), descricao: f.descricao || '' })));
       const buf = await wb.xlsx.writeBuffer();

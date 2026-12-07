@@ -75,7 +75,7 @@
       falha(error, 'ler o seu cadastro');
       if (!data || !data.ativo) return { email: s.user.email, nome: '', setores: [], liberado: false };
       const todos = (data.setores || []).includes('*');
-      return { email: data.email, nome: data.nome || '', setores: todos ? B.SETORES.map(x => x.id) : (data.setores || []), liberado: true };
+      return { email: data.email, nome: data.nome || '', setores: todos ? B.SETORES.map(x => x.id).concat(['oportunidades']) : (data.setores || []), liberado: true };
     },
     async lerFeriados() {
       const { data, error } = await cliente().from('feriados').select('data,descricao').order('data');
@@ -99,7 +99,49 @@
         });
         if (!data || data.length < PAG) break;
       }
+      out.oportunidades = await this.lerOportunidades();
       return out;
+    },
+    // ---------- Oportunidades ----------
+    async lerEquipamentos() {
+      const { data, error } = await cliente().from('equipamentos').select('nome').eq('ativo', true).order('nome');
+      if (error && /does not exist|42P01|schema cache/i.test(error.message + (error.code || ''))) return [];
+      falha(error, 'ler a lista de equipamentos');
+      return (data || []).map(x => x.nome);
+    },
+    async lerOportunidades() {
+      const out = [], PAG = 1000;
+      for (let ini = 0; ; ini += PAG) {
+        const { data, error } = await cliente().from('oportunidades').select('*')
+          .order('atualizado_em', { ascending: false }).range(ini, ini + PAG - 1);
+        if (error && /does not exist|42P01|schema cache/i.test(error.message + (error.code || ''))) return [];  // tabela ainda não criada
+        falha(error, 'ler as oportunidades');
+        (data || []).forEach(o => out.push(Object.assign({}, o, {
+          valor: B.parseNum(o.valor), ultimo: B.deIso(o.data_ultimo_contato), encerrada: o.encerrada_em ? B.deIso(o.encerrada_em) : null
+        })));
+        if (!data || data.length < PAG) break;
+      }
+      return out;
+    },
+    async salvarOportunidade(o) {
+      const campos = { cliente: o.cliente, equipamento: o.equipamento, valor: o.valor, status: o.status,
+        data_ultimo_contato: o.data_ultimo_contato, proxima_acao: o.proxima_acao, responsavel: o.responsavel };
+      if (o.situacao) campos.situacao = o.situacao;
+      const q = o.id ? cliente().from('oportunidades').update(campos).eq('id', o.id) : cliente().from('oportunidades').insert(campos);
+      const { data, error } = await q.select('id');
+      falha(error, 'gravar oportunidades');
+      if (!data || !data.length) throw new Error('Nada foi gravado. A oportunidade não existe mais ou você não tem permissão.');
+      return data[0].id;
+    },
+    async mudarSituacao(id, situacao) {
+      const { data, error } = await cliente().from('oportunidades').update({ situacao }).eq('id', id).select('id');
+      falha(error, 'alterar oportunidades');
+      if (!data || !data.length) throw new Error('Nada foi alterado. Verifique a sua permissão.');
+    },
+    async excluirOportunidade(id) {
+      const { data, error } = await cliente().from('oportunidades').delete().eq('id', id).select('id');
+      falha(error, 'excluir oportunidades');
+      if (!data || !data.length) throw new Error('Nada foi excluído. Verifique a sua permissão.');
     },
     async lerRegistro(setorId, data) {
       const { data: l, error } = await cliente().from('registros')
@@ -124,6 +166,7 @@
       try {
         return cliente().channel('registros-standup')
           .on('postgres_changes', { event: '*', schema: 'public', table: 'registros' }, () => cb())
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'oportunidades' }, () => cb())
           .subscribe();
       } catch (e) { return null; }
     }

@@ -56,3 +56,8 @@ dialog.dlg form { display: grid; gap: 6px; }
 dialog.dlg label { font-size: 13px; font-weight: 600; margin-top: 6px; }
 dialog.dlg input { font-family: var(--fonte); font-size: 15px; padding: 8px 10px; border: 1px solid #CFC5AE; border-radius: 6px; }
 .acoes-dlg { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+/* Status das oportunidades (sempre com texto, nunca só cor) */
+.pill.st-quente { color: #9B2C2C; background: #FDECEA; }
+.pill.st-morno { color: #8A5A00; background: #FFF3E0; }
+.pill.st-frio { color: #1F5A96; background: #E8F0FA; }
+.alerta-txt { color: #A15C00; font-weight: 600; }

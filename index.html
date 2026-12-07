@@ -13,7 +13,7 @@ Solicitante: rosameire.henriques@vmimedica.com.br
 <link rel="icon" href="assets/img/vmim-dourado.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/estilo.css?v=6">
+<link rel="stylesheet" href="assets/css/estilo.css?v=7">
 <style>
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
 @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
@@ -57,6 +57,28 @@ table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(
 .gobs textarea { min-height: 54px; }
 .gtotal { margin-top: 14px; font-size: 15px; text-align: right; }
 .gtotal b { font-size: 18px; color: var(--acento); }
+.cab-op { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 6px 0 8px; }
+.cab-op h3 { margin: 0; }
+.op-form { background: var(--fundo-suave); border-radius: 8px; padding: 14px 16px 16px; margin-bottom: 20px; }
+.op-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 14px; }
+@media (max-width: 900px) { .op-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.op-grid .largo2 { grid-column: span 2; }
+.op-grid select { font-family: var(--fonte); font-size: 15px; width: 100%; padding: 8px 10px; border: 1px solid #CFC5AE; border-radius: 6px; background: #fff; }
+.op-form .acoes { margin-top: 14px; }
+.op-status { display: flex; gap: 6px; }
+.stbtn { flex: 1; font-family: var(--fonte); font-size: 14px; font-weight: 600; padding: 8px 6px; border-radius: 6px; border: 1px solid #CFC5AE; background: #fff; cursor: pointer; color: var(--texto); }
+.stbtn.sel.st-frio { background: #1F5A96; border-color: #1F5A96; color: #fff; }
+.stbtn.sel.st-morno { background: #A15C00; border-color: #A15C00; color: #fff; }
+.stbtn.sel.st-quente { background: #B3261E; border-color: #B3261E; color: #fff; }
+.op-filtros { display: flex; flex-wrap: wrap; gap: 6px; }
+.op-filtros button { font-family: var(--fonte); font-size: 13px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--linha); background: #fff; cursor: pointer; }
+.op-filtros button span { color: var(--secundaria); margin-left: 2px; }
+.op-filtros button.ativo { background: var(--primaria); border-color: var(--primaria); color: #fff; font-weight: 700; }
+.op-filtros button.ativo span { color: #fff; }
+table.optab td { vertical-align: top; }
+table.optab td.acao { max-width: 260px; white-space: pre-wrap; }
+.op-bts { white-space: nowrap; }
+.op-bts .btn { margin: 0 0 4px 4px; }
 .ultimos .vazio { color: var(--secundaria); font-size: 13px; }
 .navlink { font-size: 13px; }
 </style>
@@ -79,6 +101,7 @@ table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(
     <section class="cartao" id="painel">
       <h2>Registro do dia</h2>
       <div class="setores" id="setores" role="tablist"></div>
+      <div id="padrao">
       <div class="linha-topo">
         <div class="campo"><label for="inData">Data de referência <span class="req">*</span></label><input type="date" id="inData"><div class="ajuda" id="ajudaData"></div></div>
         <div class="campo"><label for="inResp">Responsável pelo preenchimento <span class="req">*</span></label><input type="text" id="inResp" placeholder="Seu nome" autocomplete="name"></div>
@@ -92,6 +115,32 @@ table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(
         <button class="btn sec" id="btLimpar" type="button">Limpar</button>
         <button class="btn perigo dir oculto" id="btExcluir" type="button">Excluir registro desta data</button>
       </div>
+      </div>
+      <div id="oport" class="oculto">
+        <div class="op-form" id="opForm">
+          <div class="cab-op"><h3 id="opTitulo">Nova oportunidade</h3><span class="ajuda" id="opEditando"></span></div>
+          <div class="op-grid">
+            <div class="campo largo2"><label for="opCliente">Nome do cliente <span class="req">*</span></label><input id="opCliente" type="text" maxlength="300"></div>
+            <div class="campo"><label for="opEquip">Equipamento negociado <span class="req">*</span></label><select id="opEquip"></select>
+              <input id="opEquipOutro" type="text" maxlength="200" class="oculto" placeholder="Digite o equipamento" style="margin-top:6px"></div>
+            <div class="campo"><label for="opValor">Valor da oportunidade (R$) <span class="req">*</span></label><input id="opValor" class="num" type="text" inputmode="decimal" placeholder="0,00"></div>
+            <div class="campo largo2"><label>Status da oportunidade <span class="req">*</span></label><div class="op-status" id="opStatus" role="radiogroup"></div></div>
+            <div class="campo"><label for="opContato">Data do último contato <span class="req">*</span></label><input id="opContato" type="date"></div>
+            <div class="campo"><label for="opResp">Responsável</label><input id="opResp" type="text" maxlength="120"></div>
+            <div class="campo largo"><label for="opAcao">Próxima ação</label><textarea id="opAcao" maxlength="2000" rows="2" placeholder="Ex.: enviar proposta revisada até sexta; agendar demonstração"></textarea></div>
+          </div>
+          <div class="acoes">
+            <button class="btn" id="opSalvar" type="button">Salvar oportunidade</button>
+            <button class="btn sec" id="opCancelar" type="button">Limpar</button>
+            <button class="btn perigo dir oculto" id="opExcluir" type="button">Excluir oportunidade</button>
+          </div>
+        </div>
+        <div class="op-lista">
+          <div class="cab-op"><h3 id="opTituloLista">Oportunidades abertas</h3>
+            <div class="op-filtros" id="opFiltros"></div></div>
+          <div class="rolar-x" id="opTabela"></div>
+        </div>
+      </div>
       <div id="msg" class="aviso oculto" role="status"></div>
     </section>
 
@@ -103,11 +152,11 @@ table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(
 </main>
 <footer class="rod">VMI Médica · Acompanhamento Comercial</footer>
 
-<script src="assets/vendor/supabase.js?v=6"></script>
-<script src="assets/js/config.js?v=6"></script>
-<script src="assets/js/lib.js?v=6"></script>
-<script src="assets/js/dados.js?v=6"></script>
-<script src="assets/js/acesso.js?v=6"></script>
+<script src="assets/vendor/supabase.js?v=7"></script>
+<script src="assets/js/config.js?v=7"></script>
+<script src="assets/js/lib.js?v=7"></script>
+<script src="assets/js/dados.js?v=7"></script>
+<script src="assets/js/acesso.js?v=7"></script>
 <script>
 (function () {
   'use strict';
@@ -115,7 +164,7 @@ table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(
   const $ = id => document.getElementById(id);
   let perfil = null;
   let dados = null, setorAtual = localStorage.getItem('vmim-setor') || 'juridico', recebidoMesManual = false;
-  if (!B.setor(setorAtual)) setorAtual = 'juridico';
+  if (!B.setor(setorAtual) && setorAtual !== 'oportunidades') setorAtual = 'juridico';
 
   // ---------- dados ----------
   async function carregar() { dados = await D.lerTudo(); }
@@ -134,8 +183,10 @@ table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(
   function lista(id) { return dados ? dados.setores[id] || [] : []; }
 
   // ---------- montagem ----------
+  function podeOport() { return !!(perfil && perfil.setores.includes('oportunidades')); }
+  function abas() { return setoresPermitidos().concat(podeOport() ? [{ id: 'oportunidades', nome: 'Oportunidades' }] : []); }
   function renderSetores() {
-    $('setores').innerHTML = setoresPermitidos().map(s => '<button type="button" role="tab" data-s="' + s.id + '" class="' + (s.id === setorAtual ? 'ativo' : '') + '">' + s.nome + '</button>').join('');
+    $('setores').innerHTML = abas().map(s => '<button type="button" role="tab" data-s="' + s.id + '" class="' + (s.id === setorAtual ? 'ativo' : '') + '">' + s.nome + '</button>').join('');
     $('setores').querySelectorAll('button').forEach(b => b.onclick = () => { setorAtual = b.dataset.s; localStorage.setItem('vmim-setor', setorAtual); renderTudo(); });
   }
   const AJUDA = {
@@ -318,7 +369,14 @@ table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(
     el.querySelectorAll('a[data-d]').forEach(a => a.onclick = ev => { ev.preventDefault(); $('inData').value = a.dataset.d; ajudaData(); carregarValores(); esconderMsg(); });
   }
 
-  function renderTudo() { renderSetores(); ajudaData(); carregarValores(); renderUltimos(); esconderMsg(); }
+  function renderTudo() {
+    renderSetores(); esconderMsg();
+    const op = setorAtual === 'oportunidades';
+    $('padrao').classList.toggle('oculto', op); $('oport').classList.toggle('oculto', !op);
+    $('painel').querySelector('h2').textContent = op ? 'Oportunidades' : 'Registro do dia';
+    if (op) { Oport.render(); return; }
+    ajudaData(); carregarValores(); renderUltimos();
+  }
 
   // ---------- validação e gravação ----------
   function validar() {
@@ -382,11 +440,137 @@ table.gtab tfoot td { background: var(--fundo-suave); border-top: 2px solid var(
   $('btLimpar').onclick = () => { carregarValores(); esconderMsg(); };
   $('inData').addEventListener('change', () => { ajudaData(); carregarValores(); esconderMsg(); });
 
+  // ---------- Oportunidades ----------
+  const Oport = (function () {
+    let editando = null, filtro = 'abertas', statusSel = null, equipamentos = [];
+    const OUTRO = '__outro__';
+    function lista() { return (dados && dados.oportunidades) || []; }
+    function pill(st) { const x = B.STATUS_OPORT.find(z => z.k === st); return '<span class="pill st-' + st + '">' + (x ? x.l : st) + '</span>'; }
+    function pillSit(si) { return si === 'ganha' ? '<span class="pill ok">Ganha</span>' : si === 'perdida' ? '<span class="pill off">Perdida</span>' : ''; }
+    function msgOp(tipo, h) { mostrar(tipo, h); }
+    function renderStatus() {
+      $('opStatus').innerHTML = B.STATUS_OPORT.slice().reverse().map(x =>
+        '<button type="button" role="radio" aria-checked="' + (statusSel === x.k) + '" class="stbtn st-' + x.k + (statusSel === x.k ? ' sel' : '') + '" data-st="' + x.k + '">' + x.l + '</button>').join('');
+      $('opStatus').querySelectorAll('button').forEach(b => b.onclick = () => { statusSel = b.dataset.st; renderStatus(); });
+    }
+    function renderEquip(valor) {
+      const opts = equipamentos.slice();
+      if (valor && !opts.includes(valor)) opts.push(valor);
+      $('opEquip').innerHTML = '<option value="">Selecione...</option>' + opts.map(e => '<option>' + esc(e) + '</option>').join('') + '<option value="' + OUTRO + '">Outro (digitar)</option>';
+      $('opEquip').value = valor || '';
+      $('opEquipOutro').classList.add('oculto'); $('opEquipOutro').value = '';
+    }
+    $('opEquip').onchange = () => { const o = $('opEquip').value === OUTRO; $('opEquipOutro').classList.toggle('oculto', !o); if (o) $('opEquipOutro').focus(); };
+    $('opValor').addEventListener('blur', () => { const n = B.parseNum($('opValor').value); if (n != null) $('opValor').value = fmtCampo(n); });
+    function limpar() {
+      editando = null; statusSel = null;
+      $('opTitulo').textContent = 'Nova oportunidade'; $('opEditando').textContent = '';
+      ['opCliente', 'opValor', 'opAcao'].forEach(id => $(id).value = '');
+      $('opContato').value = B.iso(B.hojeUTC());
+      $('opResp').value = localStorage.getItem('vmim-resp-oportunidades') || (perfil && perfil.nome) || '';
+      $('opExcluir').classList.add('oculto');
+      document.querySelectorAll('#oport .invalido').forEach(e => e.classList.remove('invalido'));
+      renderEquip(''); renderStatus();
+    }
+    function editar(id) {
+      const o = lista().find(x => x.id === id); if (!o) return;
+      editando = o; statusSel = o.status;
+      $('opTitulo').textContent = 'Editar oportunidade';
+      $('opEditando').textContent = 'Atualizada por ' + (o.atualizado_por || '—') + ' em ' + new Date(o.atualizado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+      $('opCliente').value = o.cliente; renderEquip(o.equipamento); $('opValor').value = fmtCampo(o.valor);
+      $('opContato').value = o.data_ultimo_contato; $('opResp').value = o.responsavel || ''; $('opAcao').value = o.proxima_acao || '';
+      $('opExcluir').classList.remove('oculto'); renderStatus(); esconderMsg();
+      $('opForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('opCliente').focus();
+    }
+    async function recarregar() { dados.oportunidades = await D.lerOportunidades(); renderLista(); renderResumo(); }
+    $('opSalvar').onclick = async () => {
+      document.querySelectorAll('#oport .invalido').forEach(e => e.classList.remove('invalido'));
+      const erros = [], marca = (el, m) => { if (el) el.classList.add('invalido'); erros.push(m); };
+      const cliente = $('opCliente').value.trim(), equip = $('opEquip').value === OUTRO ? $('opEquipOutro').value.trim() : $('opEquip').value;
+      const valor = B.parseNum($('opValor').value), contato = $('opContato').value;
+      if (!cliente) marca($('opCliente'), 'Informe o nome do cliente.');
+      if (!equip) marca($('opEquip').value === OUTRO ? $('opEquipOutro') : $('opEquip'), 'Informe o equipamento negociado.');
+      if (valor == null || valor < 0) marca($('opValor'), 'Informe o valor da oportunidade.');
+      if (!statusSel) marca(null, 'Escolha o status: Frio, Morno ou Quente.');
+      if (!contato) marca($('opContato'), 'Informe a data do último contato.');
+      else if (B.deIso(contato) > B.hojeUTC()) marca($('opContato'), 'A data do último contato não pode estar no futuro.');
+      if (erros.length) return msgOp('erro', '<b>Corrija antes de salvar:</b><br>' + erros.map(esc).join('<br>'));
+      const b = $('opSalvar'); b.disabled = true; b.textContent = 'Salvando...';
+      try {
+        await D.salvarOportunidade({ id: editando && editando.id, cliente, equipamento: equip, valor, status: statusSel,
+          data_ultimo_contato: contato, proxima_acao: $('opAcao').value.trim(), responsavel: $('opResp').value.trim() });
+        localStorage.setItem('vmim-resp-oportunidades', $('opResp').value.trim());
+        const novo = !editando; limpar(); await recarregar();
+        msgOp('ok', '<b>Oportunidade ' + (novo ? 'cadastrada' : 'atualizada') + '.</b> ' + esc(cliente) + ' · ' + B.moeda(valor) + '.');
+      } catch (e) { msgOp('erro', '<b>Não foi possível salvar.</b> ' + esc(e.message)); }
+      finally { b.disabled = false; b.textContent = 'Salvar oportunidade'; }
+    };
+    $('opCancelar').onclick = () => { limpar(); esconderMsg(); };
+    $('opExcluir').onclick = async () => {
+      if (!editando || !confirm('Excluir a oportunidade "' + editando.cliente + '"? Use apenas para cadastro feito por engano. Para registrar o resultado, use "Encerrar".')) return;
+      try { await D.excluirOportunidade(editando.id); limpar(); await recarregar(); msgOp('ok', 'Oportunidade excluída.'); }
+      catch (e) { msgOp('erro', esc(e.message)); }
+    };
+    async function situacao(id, si) {
+      const o = lista().find(x => x.id === id); if (!o) return;
+      const txt = si === 'aberta' ? 'Reabrir' : 'Encerrar como ' + (si === 'ganha' ? 'GANHA' : 'PERDIDA');
+      if (!confirm(txt + ': "' + o.cliente + '" (' + B.moeda(o.valor) + ')?')) return;
+      try { await D.mudarSituacao(id, si); if (editando && editando.id === id) limpar(); await recarregar(); msgOp('ok', 'Oportunidade "' + esc(o.cliente) + '" ' + (si === 'aberta' ? 'reaberta' : 'encerrada como ' + si) + '.'); }
+      catch (e) { msgOp('erro', esc(e.message)); }
+    }
+    function renderFiltros() {
+      const ab = lista().filter(o => o.situacao === 'aberta');
+      const fs = [{ k: 'abertas', l: 'Abertas', n: ab.length }].concat(B.STATUS_OPORT.map(x => ({ k: x.k, l: x.l, n: ab.filter(o => o.status === x.k).length })),
+        [{ k: 'encerradas', l: 'Encerradas', n: lista().length - ab.length }]);
+      $('opFiltros').innerHTML = fs.map(f => '<button type="button" class="' + (filtro === f.k ? 'ativo' : '') + '" data-f="' + f.k + '">' + f.l + ' <span>' + f.n + '</span></button>').join('');
+      $('opFiltros').querySelectorAll('button').forEach(b => b.onclick = () => { filtro = b.dataset.f; renderLista(); });
+    }
+    function renderLista() {
+      renderFiltros();
+      let l = lista();
+      if (filtro === 'encerradas') l = l.filter(o => o.situacao !== 'aberta').sort((a, b) => (b.encerrada || 0) - (a.encerrada || 0));
+      else { l = l.filter(o => o.situacao === 'aberta'); if (filtro !== 'abertas') l = l.filter(o => o.status === filtro); l = B.ordenarOport(l); }
+      const tot = l.reduce((a, o) => a + (o.valor || 0), 0);
+      $('opTituloLista').textContent = (filtro === 'encerradas' ? 'Oportunidades encerradas' : 'Oportunidades abertas') + ' · ' + B.inteiro(l.length) + ' · ' + B.moeda(tot);
+      if (!l.length) { $('opTabela').innerHTML = '<div class="vazio" style="padding:16px 0;color:var(--secundaria)">Nenhuma oportunidade neste filtro.</div>'; return; }
+      const enc = filtro === 'encerradas';
+      $('opTabela').innerHTML = '<table class="tab optab"><thead><tr><th>Cliente</th><th>Equipamento</th><th class="n">Valor</th><th>Status</th><th>Último contato</th><th>Próxima ação</th><th>' + (enc ? 'Resultado' : '') + '</th><th></th></tr></thead><tbody>' +
+        l.map(o => {
+          const dias = B.diasDesde(o.ultimo), alerta = !enc && dias != null && dias > B.DIAS_ALERTA_CONTATO;
+          return '<tr><td><b>' + esc(o.cliente) + '</b>' + (o.responsavel ? '<div class="ajuda">' + esc(o.responsavel) + '</div>' : '') + '</td><td>' + esc(o.equipamento) + '</td><td class="n">' + B.moeda(o.valor) + '</td><td>' + pill(o.status) + '</td>' +
+            '<td class="' + (alerta ? 'alerta-txt' : '') + '">' + (o.ultimo ? B.br(o.ultimo) : '—') + '<div class="ajuda">' + (dias == null ? '' : dias === 0 ? 'hoje' : 'há ' + dias + (dias === 1 ? ' dia' : ' dias')) + '</div></td>' +
+            '<td class="acao">' + esc(o.proxima_acao || '') + '</td><td>' + (enc ? pillSit(o.situacao) + (o.encerrada ? '<div class="ajuda">' + B.br(o.encerrada) + '</div>' : '') : '') + '</td>' +
+            '<td class="op-bts">' + (enc
+              ? '<button class="btn sec peq" data-a="aberta" data-id="' + o.id + '">Reabrir</button>'
+              : '<button class="btn sec peq" data-a="editar" data-id="' + o.id + '">Editar</button><button class="btn sec peq" data-a="ganha" data-id="' + o.id + '">Ganha</button><button class="btn sec peq" data-a="perdida" data-id="' + o.id + '">Perdida</button>') + '</td></tr>';
+        }).join('') + '</tbody></table>';
+      $('opTabela').querySelectorAll('button[data-a]').forEach(b => b.onclick = () => {
+        const id = Number(b.dataset.id); if (b.dataset.a === 'editar') editar(id); else situacao(id, b.dataset.a);
+      });
+    }
+    function renderResumo() {
+      $('tituloUltimos').textContent = 'Resumo da carteira';
+      const ab = lista().filter(o => o.situacao === 'aberta');
+      const linha = (r, l) => '<tr><td>' + r + '</td><td class="n">' + B.inteiro(l.length) + '</td><td class="n">' + B.moeda(l.reduce((a, o) => a + (o.valor || 0), 0)) + '</td></tr>';
+      const atras = ab.filter(o => (B.diasDesde(o.ultimo) || 0) > B.DIAS_ALERTA_CONTATO);
+      $('ultimos').innerHTML = '<table class="tab"><thead><tr><th>Status</th><th class="n">Qtd.</th><th class="n">Valor</th></tr></thead><tbody>' +
+        B.STATUS_OPORT.map(x => linha(pill(x.k), ab.filter(o => o.status === x.k))).join('') + '</tbody><tfoot><tr><td><b>Total aberto</b></td><td class="n"><b>' + B.inteiro(ab.length) + '</b></td><td class="n"><b>' + B.moeda(ab.reduce((a, o) => a + (o.valor || 0), 0)) + '</b></td></tr></tfoot></table>' +
+        '<div style="margin-top:12px;font-size:13px" class="' + (atras.length ? 'alerta-txt' : '') + '">' + B.inteiro(atras.length) + ' oportunidade(s) sem contato há mais de ' + B.DIAS_ALERTA_CONTATO + ' dias.</div>';
+    }
+    return {
+      async render() {
+        if (!equipamentos.length) { try { equipamentos = await D.lerEquipamentos(); } catch (e) { equipamentos = []; } }
+        if (!editando) limpar();
+        renderLista(); renderResumo();
+      }
+    };
+  })();
+
   // ---------- início ----------
   $('inData').value = B.iso(B.diaUtilAnterior(B.hojeUTC(), feriados()));
   Acesso.iniciar({ aoEntrar: async p => {
     perfil = p;
-    const perm = setoresPermitidos();
+    const perm = abas();
     if (!perm.length) { $('semSetor').classList.remove('oculto'); return; }
     if (!perm.some(x => x.id === setorAtual)) setorAtual = perm[0].id;
     $('app').classList.remove('oculto');

@@ -18,7 +18,8 @@ Formulário diário (D-1) e dashboard para a reunião de stand up do Comercial.
     ├── 03_usuarios.sql        libera e-mails e setores
     ├── 04_juridico_brisa.sql  atualização: inclui o setor Jurídico Brisa (rodar uma vez em bases já criadas)
     ├── 05_ajuste_visoes.sql   opcional: visões com "Outras atividades" e coluna "analises" do Especialista
-    └── 06_marketing.sql       atualização: inclui o setor Marketing (leads) e o acesso da Renata
+    ├── 06_marketing.sql       atualização: inclui o setor Marketing (leads) e o acesso da Renata
+    └── 07_oportunidades.sql   atualização: carteira de Oportunidades, lista de equipamentos e acesso do Felipe
 ```
 
 ---
@@ -62,7 +63,7 @@ Os arquivos estão na pasta `dados` do Teams: `juridico.json`, `publico.json`, `
 1. No SQL Editor, abra `supabase/03_usuarios.sql`.
 2. Troque os e-mails de exemplo pelos reais, em minúsculas. Em `setores`, use:
    - `'{*}'` para administrador, com acesso a todos os setores;
-   - `'{juridico}'`, `'{privado,publico}'` etc. para setores específicos. Setores: `juridico`, `juridico_brisa`, `publico`, `captacao`, `marketing`, `privado`, `especialista`, `geral`;
+   - `'{juridico}'`, `'{privado,publico}'` etc. para setores específicos. Setores: `juridico`, `juridico_brisa`, `publico`, `captacao`, `marketing`, `privado`, `especialista`, `geral` e `oportunidades` (aba de Oportunidades);
    - `'{}'` para quem só vê o dashboard.
 3. Clique em **Run**.
 
@@ -107,6 +108,8 @@ Depois de conferir os dados importados, a pasta `dados` do Teams não é mais us
 | Senha esquecida | Authentication > Users > clicar na pessoa > definir nova senha provisória |
 | Feriados (municipais, emendas) | Table Editor > feriados > Insert row |
 | Jurídico Brisa | Grade: Comercial (impugnações, recursos, contrarrazões, direito de petição, outras atividades) + atividades x áreas (Pós-Venda, Assistência Técnica, Serv. Imagem, Fábrica), incluindo "Outras atividades". Em branco = 0. No dashboard aparece no fim, com o título "Jurídico". Visão `v_juridico_brisa` |
+| Oportunidades | Aba própria: cadastro único por oportunidade (cliente, equipamento, valor, status frio/morno/quente, último contato, próxima ação). Encerrar como Ganha ou Perdida. Alerta para contato há mais de 15 dias |
+| Lista de equipamentos | Table Editor > equipamentos > Insert row (ativo = false esconde da lista) |
 | Consultar ou exportar dados | Table Editor, visões `v_juridico`, `v_privado`, `v_geral`, `v_especialista`, `v_captacao` e `v_itens` (vendas e aluguéis, uma linha por item) |
 
 **Plano gratuito do Supabase:** projetos sem nenhum acesso por 7 dias são pausados. O uso diário evita isso. Se acontecer, entre no painel do Supabase e clique em **Restore project**.

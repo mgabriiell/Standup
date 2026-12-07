@@ -203,9 +203,19 @@
   /* Quantidade de vendas do Privado: usa a lista; registros antigos (antes da lista) usam o campo numérico. */
   function qtdVendasPrivado(r) { return r ? (Array.isArray(r.itens) ? r.itens.length : (r.vendas || 0)) : 0; }
 
+  // ---------- Oportunidades ----------
+  const STATUS_OPORT = [ { k: 'quente', l: 'Quente' }, { k: 'morno', l: 'Morno' }, { k: 'frio', l: 'Frio' } ];
+  const DIAS_ALERTA_CONTATO = 15;
+  function diasDesde(dt) { return dt ? Math.round((hojeUTC() - dt) / DIA) : null; }
+  function ordenarOport(l) {
+    const peso = { quente: 0, morno: 1, frio: 2 };
+    return l.slice().sort((a, b) => (peso[a.status] - peso[b.status]) || ((b.valor || 0) - (a.valor || 0)));
+  }
+
   const api = { SETORES, setor, arquivoSetor, ARQ_CONFIG, VERSAO, configPadrao,
     d, hojeUTC, iso, deIso, br, brHora, ehUtil, diaUtilAnterior, contarUteis, indicadoresGeral, DIA,
     parseNum, moeda, inteiro, pct, arquivoVazio, validarArquivo, registros, gravarRegistro, excluirRegistro,
-    feriadosDe, registroDoDia, totalVendas, totalLista, qtdVendasPrivado, totalAtividades };
+    feriadosDe, registroDoDia, totalVendas, totalLista, qtdVendasPrivado, totalAtividades,
+    STATUS_OPORT, DIAS_ALERTA_CONTATO, diasDesde, ordenarOport };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Base = api;
 })(typeof window !== 'undefined' ? window : globalThis);
